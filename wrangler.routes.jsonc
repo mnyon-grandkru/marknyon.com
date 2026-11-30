@@ -1,0 +1,17 @@
+{
+  // Coming soon deploy for marknyon.com using zone Worker routes.
+  // Routes intercept traffic on the existing proxied DNS records, so no DNS
+  // record has to change. Deploy: npx wrangler deploy -c wrangler.routes.jsonc
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "marknyon-com",
+  "compatibility_date": "2026-09-06",
+  "account_id": "120d0baf442854f3f9b21e237688ae98",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [
+    { "pattern": "marknyon.com/*", "zone_id": "fd6b5bbe67ed4eae5153dd939050cc0c" },
+    { "pattern": "www.marknyon.com/*", "zone_id": "fd6b5bbe67ed4eae5153dd939050cc0c" }
+  ]
+}
