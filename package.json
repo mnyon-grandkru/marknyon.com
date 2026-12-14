@@ -26,8 +26,8 @@
   "description": "",
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.4",
-    "jest": "^30.0.5",
-    "jest-environment-jsdom": "^30.5.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "jsdom": "^26.1.0",
     "wrangler": "^4.34.0"
   }
