@@ -1,5 +1,39 @@
 # Deploy marknyon.com (Coming Soon)
 
+## Current production setup (Nov 30, 2026)
+
+Live since Nov 30, 2026 about 5:28pm ET. Worker **`marknyon-com`** (account `120d0baf442854f3f9b21e237688ae98`) serves `public/` as static assets through two **zone Worker routes** on the `marknyon.com` zone (`fd6b5bbe67ed4eae5153dd939050cc0c`):
+
+| Route | Route id |
+|-------|----------|
+| `marknyon.com/*` | `eec49dcb5d6a43dc89a6b6fd8595c14c` |
+| `www.marknyon.com/*` | `8f156a4e530d4eadb42a926673f7959f` |
+
+Config: `wrangler.routes.jsonc`. No DNS records changed. The existing proxied records stay as they are, and the routes intercept requests before Cloudflare tries the origin:
+
+| Record | Value (unchanged) |
+|--------|-------------------|
+| `A marknyon.com` | `162.255.119.53` (Namecheap URL forward, proxied) |
+| `CNAME www.marknyon.com` | `parkingpage.namecheap.com` (proxied) |
+
+**Why the site was down (522 / 525):** no Worker was ever deployed to the Grand Kru account (the CI deploy never had `CLOUDFLARE_API_TOKEN`), so Cloudflare sent traffic to the old Namecheap origins. `162.255.119.53` only answers plain HTTP, so it timed out (522), and `parkingpage.namecheap.com` failed the TLS handshake (525).
+
+### Redeploy
+
+Needs a token with Account Workers Scripts Write plus Zone Workers Routes Write and Zone Read on `marknyon.com`, read from Doppler at run time (never written to disk):
+
+```bash
+CLOUDFLARE_API_TOKEN=<from Doppler at run time> npx wrangler deploy -c wrangler.routes.jsonc
+```
+
+### Roll back
+
+Delete the two routes (dashboard: marknyon.com zone, Workers Routes, or `DELETE /zones/<zone>/workers/routes/<route id>`). Traffic then goes back to the unchanged DNS records (and the old 522/525). Optionally delete the `marknyon-com` Worker.
+
+---
+
+## Earlier notes (Sept 2026)
+
 Worker name: **`marknyon-com`**  
 Account ID: **`120d0baf442854f3f9b21e237688ae98`** (Mark@grandkru.com)
 
