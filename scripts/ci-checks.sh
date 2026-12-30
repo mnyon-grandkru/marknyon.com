@@ -3,10 +3,10 @@
 # Set CI_CHECKS to a comma-separated subset: node,npm-ci,test
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$( set -e; cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-ALL_CHECKS=(node npm-ci test)
+ALL_CHECKS=(node npm-ci test security-audit)
 if [[ -n "${CI_CHECKS:-}" ]]; then
   if [[ "$CI_CHECKS" == *$'\n'* || "$CI_CHECKS" == *$'\r'* ]]; then
     printf '[ci-checks] CI_CHECKS must be a single line (no newlines)\n' >&2
@@ -83,6 +83,19 @@ declare -A STEP_SECONDS=()
 FAILED=0
 TOTAL_START=$(date +%s)
 
+# Run commands in a subshell with errexit. Do not write "( set -e; ... ) || ..." because
+# a trailing || disables errexit inside the subshell, so only the last command counts.
+subshell_errexit() {
+  local code
+  set +e
+  (
+    set -e
+    "$@"
+  )
+  code=$?
+  return "$code"
+}
+
 run_step() {
   local key="$1"
   local label="$2"
@@ -90,7 +103,7 @@ run_step() {
   local start end elapsed code
   start=$(date +%s)
   set +e
-  "$@"
+  subshell_errexit "$@"
   code=$?
   set -e
   end=$(date +%s)
@@ -116,6 +129,17 @@ fi
 
 if should_run test; then
   run_step test "npm test" npm test
+fi
+
+
+run_security_node_audit() {
+  npm audit --audit-level=high
+}
+
+
+# Stack security scans
+if should_run security-audit; then
+  run_step security-audit "npm audit --audit-level=high" run_security_node_audit
 fi
 
 TOTAL_END=$(date +%s)
