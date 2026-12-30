@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "marknyon-com-ci-pilot",
+  "main": "worker/ci-pilot.js",
   "compatibility_date": "2026-09-06",
   "account_id": "120d0baf442854f3f9b21e237688ae98",
   "workers_dev": false
