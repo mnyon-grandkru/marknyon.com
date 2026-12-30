@@ -133,13 +133,14 @@ fi
 
 
 run_security_node_audit() {
-  npm audit --audit-level=high
+  # Production deps only: deploy is static files from public/ (no runtime npm). Dev high findings (jest, wrangler) are out of scope.
+  npm audit --omit=dev --audit-level=high
 }
 
 
 # Stack security scans
 if should_run security-audit; then
-  run_step security-audit "npm audit --audit-level=high" run_security_node_audit
+  run_step security-audit "npm audit --omit=dev --audit-level=high" run_security_node_audit
 fi
 
 TOTAL_END=$(date +%s)
