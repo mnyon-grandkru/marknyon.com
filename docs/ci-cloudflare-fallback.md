@@ -30,10 +30,13 @@ Use a **dedicated** Worker for CI. Do **not** connect Workers Builds on producti
 | **Build command** | `CI_PROVIDER=cloudflare bash scripts/ci-provider.sh` |
 | **Deploy command** | `bash scripts/cf-noop-deploy.sh` |
 | **Preview deploy command** | `bash scripts/cf-noop-deploy.sh` |
-| Node.js version | **26** (Workers Builds default; `ci-provider.sh` sets `CI_NODE_MAJOR=26` when `CI_PROVIDER=cloudflare`) |
+| Node.js version | **26** in the build image (Workers Builds defaults to Node.js **24** unless overridden) |
+| **Build variables** | `NODE_VERSION` = `26` under **Settings → Build → Build variables and secrets** (required for the Node check to pass) |
 | Routes / custom domains | none |
 | workers.dev | disabled for the pilot |
 | Secrets | none required for checks |
+
+`ci-provider.sh` sets `CI_NODE_MAJOR=26` when `CI_PROVIDER=cloudflare`; that value only drives the version assertion in `ci-checks.sh`, it does not change the Node binary in the build container.
 
 GitHub Actions `static.yml` uses Node **20** via `CI_NODE_MAJOR=20` when invoking `scripts/ci-provider.sh`.
 

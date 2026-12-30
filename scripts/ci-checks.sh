@@ -8,6 +8,10 @@ cd "$ROOT"
 
 ALL_CHECKS=(node npm-ci test)
 if [[ -n "${CI_CHECKS:-}" ]]; then
+  if [[ "$CI_CHECKS" == *$'\n'* || "$CI_CHECKS" == *$'\r'* ]]; then
+    printf '[ci-checks] CI_CHECKS must be a single line (no newlines)\n' >&2
+    exit 1
+  fi
   IFS=',' read -ra SELECTED <<< "${CI_CHECKS}"
 else
   SELECTED=("${ALL_CHECKS[@]}")
