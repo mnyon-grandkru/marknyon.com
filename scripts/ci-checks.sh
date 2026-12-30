@@ -134,13 +134,13 @@ fi
 
 run_security_node_audit() {
   # Production deps only: deploy is static files from public/ (no runtime npm). Dev high findings (jest, wrangler) are out of scope.
-  npm audit --omit=dev --audit-level=high
+  node scripts/audit-allowlist.mjs --tool npm --allow scripts/audit-allowlist.txt
 }
 
 
 # Stack security scans
 if should_run security-audit; then
-  run_step security-audit "npm audit --omit=dev --audit-level=high" run_security_node_audit
+  run_step security-audit "npm audit --audit-level=high with advisory allowlist" run_security_node_audit
 fi
 
 TOTAL_END=$(date +%s)
